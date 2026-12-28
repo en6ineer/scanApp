@@ -2,9 +2,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import NewQTScanApp
 
-// Точка входа. Здесь только окно и вызов оркестратора (view/AppShell.qml).
-// Никакой логики и никаких экранов тут быть не должно — страницы живут
-// в view/pages/, переходы между ними ведёт controller/Router.qml.
+// Главное окно, всё остальное в AppShell
 ApplicationWindow {
     id: window
 
@@ -13,7 +11,7 @@ ApplicationWindow {
     minimumWidth: 320
     minimumHeight: 480
     visible: true
-    title: qsTr("QT Scan")
+    title: "1Sklad"
 
     AppShell {
         anchors.fill: parent

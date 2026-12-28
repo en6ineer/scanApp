@@ -3,20 +3,19 @@ import QtQuick.Layouts
 import QtQuick.Controls.Basic
 import NewQTScanApp
 
-// Строка списка отсканированных кодов.
+// Строка списка. Длинные коды переносятся на вторую строку
 ItemDelegate {
     id: control
 
     property string code: ""
-    property string symbology: ""
     property int qty: 1
-    property double timestamp: 0
+    property bool qtyVisible: true
 
-    signal incremented()
-    signal decremented()
-
-    implicitHeight: Theme.touchTarget + Theme.spacingSm
+    implicitHeight: Math.max(Theme.touchTarget, row.implicitHeight + Theme.spacingSm * 2)
     padding: Theme.spacingSm
+
+    // Нажатие по строке - открыть редактирование позиции.
+    signal editRequested()
 
     background: Rectangle {
         color: control.down ? Theme.surfaceAlt : Theme.surface
@@ -26,50 +25,37 @@ ItemDelegate {
     }
 
     contentItem: RowLayout {
+        id: row
+
         spacing: Theme.spacingSm
 
-        ColumnLayout {
+        Text {
             Layout.fillWidth: true
-            spacing: 2
-
-            Text {
-                Layout.fillWidth: true
-                text: control.code
-                color: Theme.textPrimary
-                font.pixelSize: Theme.fontBody
-                font.family: "monospace"
-                elide: Text.ElideMiddle
-            }
-            Text {
-                Layout.fillWidth: true
-                text: control.symbology + " · " + Qt.formatDateTime(new Date(control.timestamp), "dd.MM HH:mm:ss")
-                color: Theme.textSecondary
-                font.pixelSize: Theme.fontSmall
-                elide: Text.ElideRight
-            }
-        }
-
-        AppButton {
-            text: "−"
-            flat: true
-            implicitWidth: 44
-            onClicked: control.decremented()
+            Layout.alignment: Qt.AlignVCenter
+            text: control.code
+            color: Theme.textPrimary
+            font.pixelSize: Theme.fontBody - 2
+            font.family: "monospace"
+            wrapMode: Text.WrapAnywhere
+            maximumLineCount: 2
+            elide: Text.ElideRight
         }
 
         Text {
+            // Ширина под четыре цифры; больше - шрифт сжимается, а не режется.
+            Layout.preferredWidth: 52
+            Layout.fillHeight: true
             text: control.qty
             color: Theme.textPrimary
             font.pixelSize: Theme.fontTitle
             font.bold: true
-            horizontalAlignment: Text.AlignHCenter
-            Layout.minimumWidth: 40
-        }
-
-        AppButton {
-            text: "+"
-            flat: true
-            implicitWidth: 44
-            onClicked: control.incremented()
+            horizontalAlignment: Text.AlignRight
+            verticalAlignment: Text.AlignVCenter
+            fontSizeMode: Text.HorizontalFit
+            minimumPixelSize: Theme.fontSmall - 2
+            visible: control.qtyVisible
         }
     }
+
+    onClicked: control.editRequested()
 }

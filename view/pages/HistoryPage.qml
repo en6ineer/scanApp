@@ -5,7 +5,7 @@ import QtQuick.Layouts
 import QtQuick.Controls.Basic
 import NewQTScanApp
 
-// Список набранного товара.
+// Список кодов, по нажатию на строку открывается правка
 Page {
     id: page
 
@@ -16,8 +16,9 @@ Page {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: Theme.spacingMd
-        spacing: Theme.spacingSm
+        // маленькие отступы, экран узкий
+        anchors.margins: Theme.spacingXs
+        spacing: 0
 
         ListView {
             id: list
@@ -25,7 +26,7 @@ Page {
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
-            spacing: Theme.spacingSm
+            spacing: Theme.spacingXs
             model: ScanStore.items
 
             delegate: ScanRow {
@@ -35,50 +36,22 @@ Page {
                 width: list.width
 
                 code: model.code
-                symbology: model.symbology
                 qty: model.qty
-                timestamp: model.timestamp
+                qtyVisible: AppSettings.qtyColumnEnabled
 
-                onIncremented: ScanStore.setQty(index, model.qty + 1)
-                onDecremented: ScanStore.setQty(index, model.qty - 1)
+                onEditRequested: ScanController.edit(model.code)
             }
 
             Text {
                 anchors.centerIn: parent
                 visible: list.count === 0
-                text: qsTr("Пока ничего не отсканировано")
+                width: list.width - Theme.spacingMd * 2
+                text: qsTr("Пока ничего не отсканировано.\nНажмите кнопку сканирования на ТСД.")
                 color: Theme.textSecondary
                 font.pixelSize: Theme.fontBody
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
             }
         }
-
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Theme.spacingSm
-
-            AppButton {
-                Layout.fillWidth: true
-                text: qsTr("Сканировать ещё")
-                onClicked: Router.replace("scan")
-            }
-
-            AppButton {
-                Layout.fillWidth: true
-                text: qsTr("Очистить")
-                flat: true
-                accentColor: Theme.danger
-                enabled: ScanStore.count > 0
-                onClicked: confirmClear.open()
-            }
-        }
-    }
-
-    Dialog {
-        id: confirmClear
-        anchors.centerIn: parent
-        modal: true
-        title: qsTr("Очистить список?")
-        standardButtons: Dialog.Yes | Dialog.No
-        onAccepted: ScanController.clearAll()
     }
 }

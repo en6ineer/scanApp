@@ -2,16 +2,18 @@ import QtQuick
 import QtQuick.Controls.Basic
 import NewQTScanApp
 
-// Кнопка с крупной тач-зоной под ТСД.
+// Кнопка. Текст уменьшается, если не влезает
 Button {
     id: control
 
     // flat уже есть у Button: true => контурная кнопка, false => заливка accentColor.
     property color accentColor: Theme.accent
+    // До какого размера можно сжимать текст.
+    property int minFontSize: Theme.fontSmall - 4
 
     implicitHeight: Theme.touchTarget
-    leftPadding: Theme.spacingMd
-    rightPadding: Theme.spacingMd
+    leftPadding: Theme.spacingSm
+    rightPadding: Theme.spacingSm
     font.pixelSize: Theme.fontBody
     font.bold: true
 
@@ -22,6 +24,9 @@ Button {
         opacity: control.enabled ? 1.0 : 0.4
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
+        // Сжимаем шрифт под размер кнопки, а не обрезаем надпись.
+        fontSizeMode: Text.Fit
+        minimumPixelSize: control.minFontSize
         elide: Text.ElideRight
     }
 
